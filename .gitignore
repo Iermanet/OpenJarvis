@@ -131,3 +131,8 @@ learning.db
 minion_logs/
 *.oj-debug.json
 oj-debug.*.json
+
+node_modules/
+
+# jarvis-hud TypeScript build info
+*.tsbuildinfo

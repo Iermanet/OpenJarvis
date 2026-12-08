@@ -1,0 +1,155 @@
+/* Jarvis orb — 3D canvas (three.js) + CSS-only fallback.
+   Palette: black surfaces, cyan accent #7df9ff, easing cubic-bezier(0.16,1,0.3,1). */
+
+.jarvis-orb {
+  --orb-accent: 125, 249, 255; /* #7df9ff */
+  --orb-error: 255, 138, 138;
+  --orb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+}
+
+.jarvis-orb--dock {
+  width: clamp(96px, 13vw, 144px);
+}
+
+.jarvis-orb--core {
+  width: min(100%, 300px);
+  margin-inline: auto;
+}
+
+.jarvis-orb__canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  filter:
+    drop-shadow(0 0 8px rgba(var(--orb-accent), 0.55))
+    drop-shadow(0 0 24px rgba(var(--orb-accent), 0.28));
+}
+
+.jarvis-orb[data-state='error'] .jarvis-orb__canvas {
+  filter:
+    drop-shadow(0 0 8px rgba(var(--orb-error), 0.5))
+    drop-shadow(0 0 24px rgba(var(--orb-error), 0.24));
+}
+
+/* ---------- 2D fallback ---------- */
+
+.jarvis-orb__fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.jarvis-orb__glow {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--orb-accent), 0.22), rgba(var(--orb-accent), 0) 68%);
+}
+
+.jarvis-orb__ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--orb-accent), 0.22);
+}
+
+.jarvis-orb__ring--a {
+  inset: 12%;
+  border-style: dashed;
+  animation: jarvis-orb-spin 24s linear infinite;
+}
+
+.jarvis-orb__ring--b {
+  inset: 20%;
+  animation: jarvis-orb-spin 16s linear infinite reverse;
+}
+
+.jarvis-orb__ticks {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--orb-accent), 0.6) 0deg 0.6deg, transparent 0.6deg 6deg);
+  -webkit-mask: radial-gradient(circle, transparent 55%, #000 56%, #000 60%, transparent 61%);
+  mask: radial-gradient(circle, transparent 55%, #000 56%, #000 60%, transparent 61%);
+  animation: jarvis-orb-spin 30s linear infinite;
+}
+
+.jarvis-orb__core {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #eafeff 0%, #b9f6ff 16%, #7df9ff 46%, #22a9c9 72%, #052b38 100%);
+  box-shadow:
+    0 0 18px rgba(var(--orb-accent), 0.55),
+    0 0 42px rgba(var(--orb-accent), 0.25),
+    inset 0 0 18px rgba(255, 255, 255, 0.18);
+  animation: jarvis-orb-breathe 3.6s var(--orb-ease) infinite;
+}
+
+/* ---------- state modifiers ---------- */
+
+.jarvis-orb[data-state='thinking'] .jarvis-orb__ring--a {
+  animation-duration: 8s;
+}
+
+.jarvis-orb[data-state='thinking'] .jarvis-orb__ring--b {
+  animation-duration: 6s;
+}
+
+.jarvis-orb[data-state='thinking'] .jarvis-orb__core {
+  animation-duration: 1.4s;
+}
+
+.jarvis-orb[data-state='responding'] .jarvis-orb__core {
+  animation-duration: 1.6s;
+}
+
+.jarvis-orb[data-state='responding'] .jarvis-orb__glow {
+  animation: jarvis-orb-pulse 1.4s var(--orb-ease) infinite;
+}
+
+.jarvis-orb[data-state='error'] .jarvis-orb__core {
+  background: radial-gradient(circle at 35% 30%, #ffe9e9 0%, #ffc4c4 16%, #ff8a8a 46%, #c23a3a 72%, #2b0505 100%);
+  box-shadow:
+    0 0 18px rgba(var(--orb-error), 0.55),
+    0 0 42px rgba(var(--orb-error), 0.25),
+    inset 0 0 18px rgba(255, 255, 255, 0.16);
+}
+
+.jarvis-orb[data-state='error'] .jarvis-orb__ring {
+  border-color: rgba(var(--orb-error), 0.3);
+}
+
+.jarvis-orb[data-state='error'] .jarvis-orb__ticks {
+  background: repeating-conic-gradient(from 0deg, rgba(var(--orb-error), 0.6) 0deg 0.6deg, transparent 0.6deg 6deg);
+}
+
+.jarvis-orb[data-state='error'] .jarvis-orb__glow {
+  background: radial-gradient(circle, rgba(var(--orb-error), 0.2), rgba(var(--orb-error), 0) 68%);
+}
+
+@keyframes jarvis-orb-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes jarvis-orb-breathe {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.05); filter: brightness(1.18); }
+}
+
+@keyframes jarvis-orb-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.12); opacity: 0.75; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jarvis-orb *,
+  .jarvis-orb .jarvis-orb__core {
+    animation: none !important;
+  }
+}
